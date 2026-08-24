@@ -56,4 +56,4 @@ Cette Space Static présente les architectures, métriques, figures et prédicti
 
 ## Remarque sur le repository initial
 
-L’URL GitHub communiquée au départ — `https://github.com/thierryyyyy/Devoirs_IA` — renvoyait une page 404 lors de la préparation. Ce repository est donc préparé comme dépôt propre de remise à publier dans le compte GitHub de l’étudiant.
+L’URL GitHub communiquée au départ — `https://github.com/thierryyyyy/Devoirs_IA` — renvoyait une page 404 lors de la préparation. Le dépôt public de remise est disponible à l’adresse `https://github.com/thierryyyyy/Devoirs_IA_DeepLearning`.
