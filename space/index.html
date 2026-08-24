@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Devoirs IA — Démonstrations Deep Learning</title>
+  <meta name="description" content="Présentation interactive de quatre travaux de deep learning réalisés avec PyTorch.">
+  <style>
+    :root { --ink:#172033; --muted:#60708a; --line:#dbe3ef; --bg:#f5f7fb; --card:#fff; --primary:#3157d5; --primary-dark:#203c9e; --accent:#10a37f; --warn:#bd6b11; --shadow:0 12px 32px rgba(26,44,80,.08); }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height:1.55; }
+    a { color:var(--primary); text-decoration:none; font-weight:650; }
+    a:hover { text-decoration:underline; }
+    .hero { background:linear-gradient(135deg,#172b68 0%,#3157d5 58%,#5d77db 100%); color:white; padding:62px 20px 56px; }
+    .wrap { width:min(1120px, calc(100% - 40px)); margin:auto; }
+    .eyebrow { text-transform:uppercase; letter-spacing:.14em; font-size:.76rem; font-weight:800; opacity:.8; }
+    h1 { font-size:clamp(2.1rem, 5vw, 4.2rem); line-height:1.05; letter-spacing:-.045em; margin:12px 0 18px; max-width:850px; }
+    .hero p { max-width:760px; font-size:1.08rem; color:#e6ebff; margin:0; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; padding:11px 17px; border-radius:10px; background:white; color:#203c9e; font-weight:800; border:1px solid transparent; }
+    .button.secondary { background:rgba(255,255,255,.12); color:white; border-color:rgba(255,255,255,.35); }
+    main { padding:34px 0 70px; }
+    .notice { background:#fff9ed; border:1px solid #f1d49e; border-left:5px solid #d98c28; padding:15px 18px; border-radius:12px; color:#6e4a18; margin-bottom:26px; }
+    .overview { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:24px 0 34px; }
+    .metric { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow); }
+    .metric strong { display:block; font-size:1.65rem; letter-spacing:-.03em; color:var(--primary-dark); }
+    .metric span { color:var(--muted); font-size:.89rem; }
+    h2 { font-size:2rem; letter-spacing:-.03em; margin:42px 0 10px; }
+    h3 { margin:0 0 7px; font-size:1.2rem; }
+    .lead { color:var(--muted); max-width:820px; margin:0 0 22px; }
+    .tabs { display:flex; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-top:24px; }
+    .tab { border:1px solid var(--line); background:white; color:var(--muted); border-radius:999px; padding:10px 15px; cursor:pointer; font-weight:750; }
+    .tab.active, .tab:hover { background:var(--primary); color:white; border-color:var(--primary); }
+    .panel { display:none; padding-top:24px; }
+    .panel.active { display:block; }
+    .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:20px; align-items:start; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:var(--shadow); }
+    .card p { margin:8px 0 0; color:#3d4b62; }
+    .pill { display:inline-block; background:#edf1ff; color:var(--primary-dark); border-radius:999px; padding:4px 10px; font-size:.78rem; font-weight:800; margin-bottom:11px; }
+    .pill.good { background:#e4f7f0; color:#08765d; }
+    .pill.warn { background:#fff0d9; color:#8a5013; }
+    figure { margin:0; background:#111827; border-radius:13px; padding:12px; overflow:hidden; }
+    figure img { display:block; width:100%; height:auto; border-radius:7px; background:#111; }
+    figcaption { color:#c9d1e1; font-size:.82rem; padding:9px 3px 0; }
+    .text-demo { display:grid; gap:10px; margin-top:17px; }
+    .quote { border-left:3px solid var(--accent); background:#f0fbf7; padding:12px 14px; border-radius:0 10px 10px 0; }
+    .quote strong { color:#08765d; }
+    table { width:100%; border-collapse:collapse; margin-top:16px; background:white; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    th, td { text-align:left; padding:12px 13px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { background:#eef2fb; color:#253e8d; font-size:.84rem; text-transform:uppercase; letter-spacing:.04em; }
+    tr:last-child td { border-bottom:0; }
+    .download-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:18px; }
+    .download { border:1px solid var(--line); border-radius:12px; padding:14px; background:white; }
+    .download small { display:block; color:var(--muted); margin-top:3px; }
+    footer { border-top:1px solid var(--line); padding-top:24px; color:var(--muted); font-size:.9rem; }
+    code { background:#eef2f7; border-radius:5px; padding:2px 5px; font-size:.9em; }
+    @media (max-width:800px) { .overview, .grid, .download-grid { grid-template-columns:1fr; } .hero { padding-top:42px; } h2 { font-size:1.65rem; } .wrap { width:min(100% - 28px, 1120px); } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Intelligence Artificielle · M1 Tuléar</div>
+      <h1>Quatre expériences de deep learning avec PyTorch</h1>
+      <p>Une présentation interactive des travaux réalisés sur la reconstruction d’images, la classification de texte, la classification d’images et la génération adversariale.</p>
+      <div class="hero-actions">
+        <a class="button" href="#demonstrations">Explorer les démonstrations</a>
+        <a class="button secondary" href="Rapport_analyse.md">Lire le rapport comparatif</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="notice"><strong>À propos de cette Space.</strong> Cette version Static présente les résultats enregistrés dans les notebooks et permet de les consulter en ligne. Les notebooks complets sont téléchargeables ci-dessous pour reproduire les entraînements dans Google Colab ou dans un environnement Python équipé de PyTorch.</div>
+
+    <section aria-labelledby="bilan">
+      <h2 id="bilan">Bilan en un coup d’œil</h2>
+      <p class="lead">Les métriques ne sont pas directement comparables entre tâches : une MSE d’autoencodeur, une accuracy de classification et des pertes GAN mesurent des objectifs différents.</p>
+      <div class="overview">
+        <div class="metric"><strong>0,0147</strong><span>MSE finale — Autoencodeur MNIST</span></div>
+        <div class="metric"><strong>50,84 %</strong><span>Accuracy test — RNN Tomatoes</span></div>
+        <div class="metric"><strong>73,50 %</strong><span>Accuracy test — CNN CIFAR-10</span></div>
+        <div class="metric"><strong>20</strong><span>Époques — GAN MNIST</span></div>
+      </div>
+    </section>
+
+    <section id="demonstrations" aria-labelledby="titre-demo">
+      <h2 id="titre-demo">Démonstrations par modèle</h2>
+      <p class="lead">Sélectionnez un onglet pour consulter le rôle du modèle, l’architecture utilisée et les résultats obtenus dans le notebook correspondant.</p>
+      <nav class="tabs" aria-label="Choix du modèle">
+        <button class="tab active" data-target="autoencoder">Autoencodeur MNIST</button>
+        <button class="tab" data-target="rnn">RNN Tomatoes</button>
+        <button class="tab" data-target="cnn">CNN CIFAR-10</button>
+        <button class="tab" data-target="gan">GAN MNIST</button>
+      </nav>
+
+      <article class="panel active" id="autoencoder">
+        <div class="grid">
+          <div class="card">
+            <span class="pill good">Reconstruction non supervisée</span>
+            <h3>Autoencodeur dense</h3>
+            <p>Le réseau transforme chaque image 28×28 en un vecteur latent de 16 composantes, puis reconstruit l’image. Les labels ne sont pas utilisés pendant l’apprentissage.</p>
+            <table><tr><th>Élément</th><th>Configuration</th></tr><tr><td>Architecture</td><td>784 → 128 → 64 → 16 → 64 → 128 → 784</td></tr><tr><td>Perte</td><td>MSELoss</td></tr><tr><td>Entraînement</td><td>Adam, lr = 0,001, 10 époques</td></tr><tr><td>Résultat</td><td>MSE train finale : 0,0147</td></tr></table>
+            <p><strong>Interprétation :</strong> les chiffres sont reconnaissables, mais les reconstructions sont plus lisses que les originaux. L’évaluation devrait être étendue à l’ensemble du test.</p>
+          </div>
+          <div class="card"><figure><img src="assets/figures/autoencoder_reconstructions.png" alt="Originals et reconstructions de chiffres MNIST"><figcaption>Première ligne : originaux. Deuxième ligne : reconstructions.</figcaption></figure><figure style="margin-top:15px"><img src="assets/figures/autoencoder_example.png" alt="Comparaison entre un chiffre 7 original et reconstruit"><figcaption>Exemple individuel : MSE test enregistrée de 0,00709.</figcaption></figure></div>
+        </div>
+      </article>
+
+      <article class="panel" id="rnn">
+        <div class="grid">
+          <div class="card">
+            <span class="pill warn">Résultat à améliorer</span>
+            <h3>Classification de sentiment</h3>
+            <p>Les phrases Rotten Tomatoes sont nettoyées, encodées avec un vocabulaire de 8 846 tokens et complétées ou tronquées à 40 mots. Le modèle utilise un embedding, un RNN simple et une couche linéaire à deux sorties.</p>
+            <table><tr><th>Élément</th><th>Configuration</th></tr><tr><td>Architecture</td><td>Embedding 64 → RNN 128 → Linear 2</td></tr><tr><td>Perte</td><td>CrossEntropyLoss</td></tr><tr><td>Entraînement</td><td>Adam, lr = 0,001, 5 époques</td></tr><tr><td>Résultat</td><td>Accuracy test : 0,5084</td></tr></table>
+            <p><strong>Diagnostic :</strong> une accuracy proche de 50 % indique que le modèle n’a pas appris une frontière de sentiment utile. Il faut notamment utiliser le split validation, gérer les longueurs réelles et ajouter une analyse par classe.</p>
+          </div>
+          <div class="card"><h3>Prédictions enregistrées</h3><div class="text-demo"><div class="quote">“This movie is wonderful and very emotional”<br><strong>Prédit : positif</strong></div><div class="quote">“The film was boring and badly written”<br><strong>Prédit : positif</strong></div></div><p style="margin-top:18px">La seconde phrase est explicitement négative, mais elle est classée positive. Cette observation confirme le biais visible dans les résultats.</p></div>
+        </div>
+      </article>
+
+      <article class="panel" id="cnn">
+        <div class="grid">
+          <div class="card">
+            <span class="pill good">Meilleur résultat du devoir</span>
+            <h3>Classification d’images couleur</h3>
+            <p>Le CNN traite les images CIFAR-10 de taille 32×32 avec trois blocs convolutionnels et un classifieur dense. La normalisation est inversée avant affichage afin de restituer les couleurs originales.</p>
+            <table><tr><th>Élément</th><th>Configuration</th></tr><tr><td>Architecture</td><td>Conv 3→16→32→64, MaxPool, classifieur dense</td></tr><tr><td>Perte</td><td>CrossEntropyLoss</td></tr><tr><td>Entraînement</td><td>Adam, lr = 0,001, 10 époques</td></tr><tr><td>Résultat</td><td>Accuracy test : 0,7350</td></tr></table>
+            <p><strong>Interprétation :</strong> le résultat est solide pour un CNN compact. Une matrice de confusion et des métriques par classe permettraient de savoir quelles catégories sont les plus difficiles.</p>
+          </div>
+          <div class="card"><figure><img src="assets/figures/cnn_examples.png" alt="Huit exemples d’images CIFAR-10 avec leurs classes"><figcaption>Exemples du lot CIFAR-10 utilisés dans le notebook.</figcaption></figure><figure style="margin-top:15px"><img src="assets/figures/cnn_prediction.png" alt="Image CIFAR-10 prédite comme chat"><figcaption>Exemple individuel correctement prédit comme « chat ».</figcaption></figure></div>
+        </div>
+      </article>
+
+      <article class="panel" id="gan">
+        <div class="grid">
+          <div class="card">
+            <span class="pill warn">Génération encore instable</span>
+            <h3>GAN dense sur MNIST</h3>
+            <p>Le générateur transforme un bruit latent de 100 dimensions en image 28×28. Le discriminateur tente ensuite de distinguer les images réelles des images générées.</p>
+            <table><tr><th>Élément</th><th>Configuration</th></tr><tr><td>Générateur</td><td>100 → 256 → 512 → 1024 → 784, Tanh</td></tr><tr><td>Discriminateur</td><td>784 → 512 → 256 → 1, Sigmoid</td></tr><tr><td>Perte</td><td>BCELoss</td></tr><tr><td>Entraînement</td><td>Adam, lr = 0,0002, 20 époques</td></tr></table>
+            <p><strong>Diagnostic :</strong> les sorties restent bruitées et plusieurs images se ressemblent. Un DCGAN convolutionnel, un bruit fixe pour le suivi et des checkpoints intermédiaires seraient des améliorations prioritaires.</p>
+          </div>
+          <div class="card"><figure><img src="assets/figures/gan_epoch5.png" alt="Images générées par le GAN à l'époque 5"><figcaption>Générations à l’époque 5 : formes floues et répétitives.</figcaption></figure><figure style="margin-top:15px"><img src="assets/figures/gan_epoch20.png" alt="Images générées par le GAN à l'époque 20"><figcaption>Générations à l’époque 20 : quelques contours apparaissent, mais le bruit reste dominant.</figcaption></figure></div>
+        </div>
+      </article>
+    </section>
+
+    <section aria-labelledby="fichiers">
+      <h2 id="fichiers">Fichiers du devoir</h2>
+      <p class="lead">Les notebooks et le rapport sont disponibles pour téléchargement. Les datasets ne sont pas inclus : chaque notebook les télécharge automatiquement lorsqu’il est exécuté.</p>
+      <div class="download-grid">
+        <a class="download" href="assets/notebooks/01_Autoencoder_MNIST.ipynb" download>01 — Autoencodeur MNIST<small>Notebook Jupyter</small></a>
+        <a class="download" href="assets/notebooks/02_RNN_Rotten_Tomatoes.ipynb" download>02 — RNN Rotten Tomatoes<small>Notebook Jupyter</small></a>
+        <a class="download" href="assets/notebooks/03_CNN_CIFAR10.ipynb" download>03 — CNN CIFAR-10<small>Notebook Jupyter</small></a>
+        <a class="download" href="assets/notebooks/04_GAN_MNIST.ipynb" download>04 — GAN MNIST<small>Notebook Jupyter</small></a>
+        <a class="download" href="Rapport_analyse.md" download>Rapport comparatif<small>Analyse méthodologique en Markdown</small></a>
+        <a class="download" href="https://github.com/thierryyyyy/Devoirs_IA" target="_blank" rel="noopener">Repository source fourni<small>Vérifier la visibilité du dépôt GitHub</small></a>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>Note de remise :</strong> le repository GitHub fourni initialement renvoyait une page 404 au moment de la préparation. Cette Space contient donc les fichiers transmis directement dans la conversation. Lien de la Space : <a href="https://huggingface.co/spaces/ThierryHariniaina/devoirs-ia-demo">ThierryHariniaina/devoirs-ia-demo</a>.</p>
+    </footer>
+  </main>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const panels = document.querySelectorAll('.panel');
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.target).classList.add('active');
+    }));
+  </script>
+</body>
+</html>
